@@ -253,3 +253,17 @@ class TestStrokeVisibility:
         assert doc.stroke_meta_text(stroke) == "100 px · Soft light · 19%"
         stroke.repeat_text = True
         assert doc.stroke_meta_text(stroke).endswith(" · repeat")
+
+
+def test_icc_profile_is_read_for_saving(tmp_path):
+    from PIL import Image, ImageCms
+
+    from brush_watermark.models import Settings
+    from brush_watermark.services.document import load_documents
+
+    profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    path = tmp_path / "profile.jpg"
+    Image.new("RGB", (64, 48), (90, 120, 150)).save(path, icc_profile=profile)
+    docs, errors = load_documents([path], Settings())
+    assert not errors
+    assert docs[0].icc_profile == profile

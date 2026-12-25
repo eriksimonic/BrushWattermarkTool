@@ -23,6 +23,7 @@ from brush_watermark.models import Settings, Stroke
 from brush_watermark.rendering.blend import blend_mode_label, composite_watermark_layer, normalize_blend_mode
 from brush_watermark.rendering.metadata_footer import append_metadata_footer, estimate_footer_height
 from brush_watermark.rendering.watermark import composite_watermark, compute_text_span, render_stroke_layer
+from brush_watermark.services.color import convert_to_srgb, mark_exif_srgb, srgb_profile_bytes
 from brush_watermark.services.exif_metadata import read_exif_bytes, read_image_metadata
 
 
@@ -65,9 +66,20 @@ class Document:
             raise ValueError("Input must be a JPG or JPEG file.")
 
         self.settings = settings
-        self.original = Image.open(self.image_path).convert("RGB")
+        with Image.open(self.image_path) as opened:
+            # The preview and most viewers treat pixels as sRGB, so other colour spaces
+            # (Lightroom can export ProPhoto or Adobe RGB) are converted once here.
+            converted = convert_to_srgb(opened)
+            if converted is not None:
+                self.icc_profile = srgb_profile_bytes()
+                self.original = converted
+            else:
+                self.icc_profile = opened.info.get("icc_profile") if opened.mode == "RGB" else None
+                self.original = opened.convert("RGB")
         self.full_w, self.full_h = self.original.size
         self.exif_bytes = read_exif_bytes(self.image_path)
+        if converted is not None:
+            self.exif_bytes = mark_exif_srgb(self.exif_bytes)
         self.metadata = read_image_metadata(self.image_path)
 
         self.strokes: list[Stroke] = []
