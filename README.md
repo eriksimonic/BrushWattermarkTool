@@ -8,7 +8,7 @@ Paint subtle, brush-shaped text watermarks directly onto JPG photos. Designed fo
 
 Brush Watermark Tool overlays your watermark text along a painted stroke path. The text follows the curve of your brush line, rotates with the path, and can be blended into the image pixels so the mark is harder to notice and remove than a flat semi-transparent overlay.
 
-Each watermark is saved into the image file itself (JPEG). Original EXIF metadata is preserved on save. Settings such as default text, font, and tool options are remembered between sessions.
+Each watermark is saved into the image file itself (JPEG). Original EXIF metadata and the colour profile are preserved on save. Settings such as default text, font, and tool options are remembered between sessions.
 
 ## Features
 
@@ -80,6 +80,22 @@ Extract `BrushWatermark-Linux.tar.gz`, then:
 chmod +x BrushWatermark/BrushWatermark   # if needed
 ./BrushWatermark/BrushWatermark path/to/image.jpg
 ```
+
+### Linux, from this checkout
+
+```bash
+linux/install.sh
+```
+
+Installs the Python packages into `.venv`, links `~/.local/bin/brush-watermark` and adds a menu entry.
+
+### After a Lightroom Classic export on Linux (Wine)
+
+```bash
+linux/install.sh --lightroom /path/to/wine/prefix
+```
+
+Adds a "Brush Watermark" export action. In Lightroom choose **Export > Post-Processing > After Export > Brush Watermark** and set **File Settings > Image Format** to JPEG. The exported photos open together in the Linux version of the app. Use the sRGB colour space: the preview does not convert other profiles, but saving keeps them.
 
 ## Using the app
 

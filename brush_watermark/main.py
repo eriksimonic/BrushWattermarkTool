@@ -45,17 +45,32 @@ def resolve_image_paths() -> list[Path]:
     return select_jpg_files()
 
 
+def unsupported_files_message(args: list[str]) -> str:
+    names = "\n".join(Path(arg).name for arg in args[:5])
+    if len(args) > 5:
+        names += f"\n… and {len(args) - 5} more"
+    return (
+        f"{APP_NAME} opens JPG files only:\n\n{names}\n\n"
+        "In Lightroom, set Export > File Settings > Image Format to JPEG."
+    )
+
+
 def main() -> int:
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationDisplayName(APP_NAME)
+    app.setDesktopFileName("brush-watermark")  # icon and name on Wayland, see linux/install.sh
     app.setWindowIcon(load_app_icon())
     register_app_fonts()
     app.setFont(ui_font())
 
     image_paths = resolve_image_paths()
     if not image_paths:
+        if len(sys.argv) >= 2:
+            # e.g. a Lightroom export in another format than JPEG
+            QMessageBox.warning(None, APP_NAME, unsupported_files_message(sys.argv[1:]))
+            return 1
         return 0
 
     collector = None

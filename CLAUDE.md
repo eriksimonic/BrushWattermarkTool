@@ -58,6 +58,8 @@ The codebase is split into four layers with a one-directional dependency flow: `
 
 **Entry points**: `brush_watermark.py` (repo-root thin wrapper) and `python -m brush_watermark` both resolve to `brush_watermark/main.py:main()`, which resolves the image path(s) (CLI args or file picker), claims primary or forwards to a running instance (`launch_collector`), loads `Settings` and the documents, and constructs `MainWindow`.
 
+**Linux and Lightroom under Wine** (`linux/`): `install.sh` sets up `.venv`, `~/.local/bin/brush-watermark` and a menu entry; with `--lightroom PREFIX` it also copies `lightroom-export-action.exe` into Lightroom's `Export Actions` folder. That small Windows program (source next to it, build command in its header) turns the exported files' Windows paths into Linux paths and starts `brush-watermark.sh`, which removes Wine's environment and runs the app. The desktop file name `brush-watermark` is set in `main.py`.
+
 ## CI / release flow
 
 `.github/workflows/release.yml`: pushing changes to any `.py` file on `main` (unless the commit message contains `[skip ci]`) runs the test suite, bumps the minor version in `brush_watermark/__init__.py` and `VERSION`, builds Windows/macOS/Linux packages via `BrushWatermark.spec`, publishes a GitHub release, then commits the version bump back to `main` as `github-actions[bot]`. Non-`.py` changes (docs, config, assets) don't trigger a release. When pulling/pushing, expect `main` to sometimes be ahead due to this bot commit — rebase rather than force-push over it.

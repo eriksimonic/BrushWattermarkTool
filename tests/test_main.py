@@ -39,3 +39,11 @@ class TestResolveImagePaths:
         monkeypatch.setattr("sys.argv", ["brush_watermark"])
         with patch("brush_watermark.main.select_jpg_files", return_value=[]):
             assert resolve_image_paths() == []
+
+
+def test_unsupported_files_message_names_the_files():
+    from brush_watermark.main import unsupported_files_message
+
+    text = unsupported_files_message([f"/photos/DSC_{n}.nef" for n in range(7)])
+    assert "DSC_0.nef" in text and "DSC_5.nef" not in text
+    assert "2 more" in text and "JPEG" in text

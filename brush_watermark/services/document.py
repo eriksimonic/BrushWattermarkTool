@@ -65,7 +65,10 @@ class Document:
             raise ValueError("Input must be a JPG or JPEG file.")
 
         self.settings = settings
-        self.original = Image.open(self.image_path).convert("RGB")
+        with Image.open(self.image_path) as opened:
+            # Lightroom exports in any colour space; without the profile the saved copy would show wrong colours.
+            self.icc_profile = opened.info.get("icc_profile") if opened.mode == "RGB" else None
+            self.original = opened.convert("RGB")
         self.full_w, self.full_h = self.original.size
         self.exif_bytes = read_exif_bytes(self.image_path)
         self.metadata = read_image_metadata(self.image_path)

@@ -1315,6 +1315,8 @@ class MainWindow(QMainWindow):
             save_kwargs = {"quality": 95, "subsampling": 0, "optimize": True}
             if doc.exif_bytes:
                 save_kwargs["exif"] = doc.exif_bytes
+            if doc.icc_profile:
+                save_kwargs["icc_profile"] = doc.icc_profile
             final.save(export_path, **save_kwargs)
         except OSError as exc:
             QMessageBox.critical(self, "Save failed", str(exc))
